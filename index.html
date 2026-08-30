@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>track. | Pro Career & Application Vault</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2240%22 fill=%22%23111827%22/></svg>">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8FAFC;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #E2E8F0; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #CBD5E1; }
+        .min-input:focus {
+            box-shadow: 0 0 0 2px #4F46E5;
+            outline: none;
+        }
+        .form-section-title {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #64748B;
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #F1F5F9;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col selection:bg-slate-200 selection:text-black pb-28">
+
+    <nav class="bg-white/90 backdrop-blur-md sticky top-0 z-40 border-b border-slate-100 shadow-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-3.5 h-3.5 bg-slate-900 rounded-full flex items-center justify-center">
+                    <div class="w-1.5 h-1.5 bg-white rounded-full"></div>
+                </div>
+                <span class="font-extrabold text-xl tracking-tight text-slate-900">track<span class="text-indigo-600">.</span>pro</span>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <button onclick="openAddModal()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-sm transition flex items-center gap-2 active:scale-95">
+                    <i class="fa-solid fa-plus"></i> <span class="hidden sm:inline">Add Application</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="fixed bottom-6 left-1/2 transform -translate-x-1/2 z-30 bg-slate-900/90 backdrop-blur-md px-3 py-2 rounded-full shadow-2xl border border-slate-800 flex items-center gap-1.5 text-white">
+        <button onclick="switchTab('dashboard')" id="menu-dashboard" class="px-4 py-2 text-xs font-semibold rounded-full bg-white text-slate-900 transition flex items-center gap-2 shadow-sm">
+            <i class="fa-solid fa-chart-pie text-sm"></i> Dashboard
+        </button>
+        <button onclick="switchTab('applications')" id="menu-applications" class="px-4 py-2 text-xs font-medium rounded-full text-slate-300 hover:text-white transition flex items-center gap-2">
+            <i class="fa-solid fa-table-list text-sm"></i> Applications
+        </button>
+        <button onclick="switchTab('calendar')" id="menu-calendar" class="px-4 py-2 text-xs font-medium rounded-full text-slate-300 hover:text-white transition flex items-center gap-2">
+            <i class="fa-solid fa-calendar-days text-sm"></i> Calendar
+        </button>
+        <button onclick="switchTab('resumes')" id="menu-resumes" class="px-4 py-2 text-xs font-medium rounded-full text-slate-300 hover:text-white transition flex items-center gap-2">
+            <i class="fa-solid fa-file-invoice text-sm"></i> Resumes
+        </button>
+    </div>
+
+    <div id="detail-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 transition-opacity duration-300 opacity-0">
+        <div id="detail-modal-content" class="bg-white rounded-3xl p-6 sm:p-8 max-w-3xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-100 transform transition-transform duration-300 scale-95 relative">
+            <div id="detail-modal-body"></div>
+            <div class="mt-8 pt-4 border-t border-slate-100 flex justify-between items-center">
+                <button onclick="openAddModal(currentDetailAppId); closeDetailModal();" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold uppercase tracking-wider transition">
+                    <i class="fa-solid fa-pen mr-1.5"></i> Edit Application
+                </button>
+                <button onclick="closeDetailModal()" class="px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="app-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 transition-opacity duration-300 opacity-0">
+        <div id="app-modal-content" class="bg-white rounded-3xl p-6 sm:p-8 max-w-3xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-100 transform transition-transform duration-300 scale-95 relative">
+            <div class="sticky top-0 bg-white/95 backdrop-blur-sm z-10 pb-4 mb-2 border-b border-slate-100 flex items-center justify-between">
+                <h2 id="modal-form-title" class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-briefcase text-indigo-600"></i> New Application
+                </h2>
+                <button onclick="closeAddModal()" class="w-8 h-8 rounded-full bg-slate-50 hover:bg-slate-100 flex items-center justify-center text-slate-500 transition">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <form id="full-app-form" class="space-y-4">
+                <input type="hidden" id="edit-app-id">
+                
+                <!-- JOB SECTION -->
+                <div class="form-section-title"><i class="fa-solid fa-building text-indigo-600"></i> Job Information</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 mb-1 uppercase tracking-wider">Company *</label>
+                        <input type="text" id="inp-company" required class="min-input w-full bg-slate-50 border-none rounded-xl text-sm px-4 py-2.5 text-slate-800" placeholder="e.g. Accenture">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 mb-1 uppercase tracking-wider">Position *</label>
+                        <input type="text" id="inp-position" required class="min-input w-full bg-slate-50 border-none rounded-xl text-sm px-4 py-2.5 text-slate-800" placeholder="e.g. IT Operations Specialist">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 mb-1 uppercase tracking-wider">Job Link</label>
+                        <input type="url" id="inp-jobLink" class="min-input w-full bg-slate-50 border-none rounded-xl text-sm px-4 py-2.5 text-slate-800" placeholder="https://careers.example.com">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 mb-1 uppercase tracking-wider">Location</label>
+                        <input type="text" id="inp-location" class="min-input w-full bg-slate-50 border-none rounded-xl text-sm px-4 py-2.5 text-slate-800" placeholder="e.g. BGC, Taguig / Remote">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 mb-1 uppercase tracking-wider">Work Setup</label>
+                        <select id="inp-workSetup" class="min-input w-full bg-slate-50 border-none rounded-xl text-sm px-3 py-2.5 text-slate-800">
+                            <option value="On-site">On-site</option>
+                            <option value="Hybrid">Hybrid</option>
+                            <option value="Remote">Remote</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-500 mb-1 uppercase tracking-wider">Source</label>
+                    <select id="inp-source" class="min-input w-full bg-slate-50 border-none rounded-xl text-sm px-3 py-2.5 text-slate-800">
+                        <option value="LinkedIn">LinkedIn</option>
+                        <option value="JobStreet">JobStreet</option>
+                        <option value="Indeed">Indeed</option>
+                        <option value="Company Website">Company Website</option>
+                        <option value="Referral">Referral</option>
+                    </select>
+                </div>
+
+                <!-- APPLICATION SECTION -->
+                <div class="form-section-title"><i class="fa-solid fa-file-lines text-indigo-600"></i> Application Status</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 mb-1 uppercase tracking-wider">Status</label>
+                        <select id="inp-status" class="min-input w-full bg-slate-50 border-none rounded-xl text-sm px-3 py-2.5 text-slate-800 font-semibold text-indigo-700">
+                            <option value="Saved">Saved</option>
+                            <option value="Applied">Applied</option>
+                            <option value="Assessment">Assessment</option>
+                            <option value="Interview">Interview</option>
+                            <option value="Offer">Offer</option>
+                            <option value="Rejected">Rejected</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 mb-1 uppercase tracking-wider">Date Applied</label>
+                        <input type="date" id="inp-dateApplied" class="min-input w-full bg-slate-50 border-none rounded-xl text-sm px-3 py-2.5 text-slate-800">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 mb-1 uppercase tracking-wider">Salary Range</label>
+                        <input type="text" id="inp-salary" class="min-input w-full bg-slate-50 border-none rounded-xl text-sm px-4 py-2.5 text-slate-800" placeholder="e.g. ₱40,000 - ₱55,000 / mo">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 mb-1 uppercase tracking-wider">Resume Used</label>
+                        <select id="inp-resume" class="min-input w-full bg-slate-50 border-none rounded-xl text-sm px-3 py-2.5 text-slate-800">
+                            <option value="IT Support Resume">IT Support Resume</option>
+                            <option value="IT Operations Resume">IT Operations Resume</option>
+                            <option value="Network Support Resume">Network Support Resume</option>
+                            <option value="General IT Resume">General IT Resume</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- IMPORTANT DATES -->
+                <div class="form-section-title"><i class="fa-solid fa-calendar-days text-indigo-600"></i> Important Dates</div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 mb-1 uppercase tracking-wider">Assessment Deadline</label>
+                        <input type="date" id="inp-assessmentDeadline" class="min-input w-full bg-slate-50 border-none rounded-xl text-sm px-3 py-2.5 text-slate-800">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 mb-1 uppercase tracking-wider">Interview Date</label>
+                        <input type="text" id="inp-interviewDate" class="min-input w-full bg-slate-50 border-none rounded-xl text-sm px-4 py-2.5 text-slate-800" placeholder="e.g. Sep 2, 2:00 PM">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 mb-1 uppercase tracking-wider">Follow-up Date</label>
+                        <input type="date" id="inp-followUpDate" class="min-input w-full bg-slate-50 border-none rounded-xl text-sm px-3 py-2.5 text-slate-800">
+                    </div>
+                </div>
+
+                <!-- NOTES -->
+                <div class="form-section-title"><i class="fa-solid fa-note-sticky text-indigo-600"></i> Notes</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 mb-1 uppercase tracking-wider">Job Description / Requirements</label>
+                        <textarea id="inp-jobDescription" rows="3" class="min-input w-full bg-slate-50 border-none rounded-xl text-sm p-3 text-slate-800 resize-none" placeholder="Key technical stack, years of experience required..."></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 mb-1 uppercase tracking-wider">Personal Notes</label>
+                        <textarea id="inp-personalNotes" rows="3" class="min-input w-full bg-slate-50 border-none rounded-xl text-sm p-3 text-slate-800 resize-none" placeholder="Recruiter contacts, interview feedback, preparation reminders..."></textarea>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-slate-100 flex justify-end gap-3">
+                    <button type="button" onclick="closeAddModal()" class="px-5 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold uppercase tracking-wider hover:bg-slate-200 transition">Cancel</button>
+                    <button type="submit" id="modal-submit-btn" class="px-6 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold uppercase tracking-wider hover:bg-indigo-700 shadow-md shadow-indigo-200 transition">Save Application</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full">
+        
+        <!-- VIEW: DASHBOARD -->
+        <div id="view-dashboard" class="space-y-6">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="p-5 bg-white rounded-3xl border border-slate-100 shadow-xs">
+                    <p class="text-xs text-slate-400 font-medium mb-1 uppercase tracking-wider">Total Applications</p>
+                    <p class="text-3xl font-extrabold text-slate-900" id="stat-total">0</p>
+                </div>
+                <div class="p-5 bg-white rounded-3xl border border-slate-100 shadow-xs">
+                    <p class="text-xs text-indigo-600 font-medium mb-1 uppercase tracking-wider">Interviews</p>
+                    <p class="text-3xl font-extrabold text-slate-900" id="stat-interviews">0</p>
+                </div>
+                <div class="p-5 bg-white rounded-3xl border border-slate-100 shadow-xs">
+                    <p class="text-xs text-emerald-600 font-medium mb-1 uppercase tracking-wider">Offers</p>
+                    <p class="text-3xl font-extrabold text-slate-900" id="stat-offers">0</p>
+                </div>
+                <div class="p-5 bg-white rounded-3xl border border-slate-100 shadow-xs">
+                    <p class="text-xs text-amber-500 font-medium mb-1 uppercase tracking-wider">Follow-ups</p>
+                    <p class="text-3xl font-extrabold text-slate-900" id="stat-followups">0</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Upcoming List -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 shadow-xs">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-calendar-check text-indigo-500"></i> Upcoming
+                        </h2>
+                        <span class="text-xs font-semibold text-slate-400 bg-slate-50 px-3 py-1 rounded-full" id="upcoming-count">0 events</span>
+                    </div>
+                    <div id="dashboard-upcoming-list" class="space-y-3"></div>
+                </div>
+
+                <!-- Recent Applications List -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 shadow-xs">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-clock-rotate-left text-indigo-600"></i> Recent Applications
+                        </h2>
+                        <button onclick="switchTab('applications')" class="text-xs font-semibold text-indigo-600 hover:underline">View All →</button>
+                    </div>
+                    <div id="dashboard-recent-list" class="space-y-3"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW: APPLICATIONS TABLE -->
+        <div id="view-applications" class="space-y-6 hidden">
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-xs flex flex-col md:flex-row justify-between items-stretch md:items-center gap-4">
+                <div class="flex flex-1 items-center gap-3">
+                    <div class="relative flex-1 max-w-md">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+                        <input type="text" id="search-input" oninput="renderApplicationsTable()" class="w-full bg-slate-50 border-none rounded-xl text-sm pl-10 pr-4 py-2.5 text-slate-800 placeholder-slate-400" placeholder="Search company, position, resume...">
+                    </div>
+                    <select id="filter-status" onchange="renderApplicationsTable()" class="bg-slate-50 border-none rounded-xl text-sm px-3 py-2.5 text-slate-700 font-medium">
+                        <option value="All">All Statuses</option>
+                        <option value="Saved">Saved</option>
+                        <option value="Applied">Applied</option>
+                        <option value="Assessment">Assessment</option>
+                        <option value="Interview">Interview</option>
+                        <option value="Offer">Offer</option>
+                        <option value="Rejected">Rejected</option>
+                    </select>
+                </div>
+                <button onclick="openAddModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-plus"></i> Add Application
+                </button>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-slate-100 shadow-xs overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-100 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                                <th class="p-4 sm:px-6">Company</th>
+                                <th class="p-4">Position</th>
+                                <th class="p-4">Status</th>
+                                <th class="p-4">Date Applied</th>
+                                <th class="p-4">Salary</th>
+                                <th class="p-4">Resume</th>
+                                <th class="p-4 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="applications-table-body" class="divide-y divide-slate-100 text-xs text-slate-700"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW: CALENDAR -->
+        <div id="view-calendar" class="space-y-6 hidden">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 shadow-xs">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-calendar-days text-indigo-600"></i> Calendar & Important Dates
+                        </h2>
+                        <p class="text-xs text-slate-400 mt-1">Review scheduled interviews, assessment deadlines, and follow-up dates.</p>
+                    </div>
+                </div>
+                <div id="calendar-events-list" class="space-y-3"></div>
+            </div>
+        </div>
+
+        <!-- VIEW: RESUME TRACKER -->
+        <div id="view-resumes" class="space-y-6 hidden">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 shadow-xs">
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-file-invoice text-indigo-600"></i> Resume Version Tracker & Uploader
+                        </h2>
+                        <p class="text-xs text-slate-400 mt-1">Upload resume variants (PDF, DOCX) and track how many applications use each version.</p>
+                    </div>
+                    <label class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-upload"></i> Upload Resume File
+                        <input type="file" id="resume-file-input" accept=".pdf,.doc,.docx,.txt" class="hidden" onchange="handleResumeUpload(event)">
+                    </label>
+                </div>
+                <div id="resumes-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+        </div>
+
+    </main>
+
+    <div id="toast" class="fixed bottom-20 left-1/2 transform -translate-x-1/2 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl transition-all duration-300 translate-y-24 opacity-0 flex items-center z-50 text-xs font-semibold tracking-wide pointer-events-none">
+        <div class="w-2 h-2 bg-emerald-400 rounded-full mr-2.5 shrink-0"></div>
+        <span id="toast-message">Action successful</span>
+    </div>
+
+    <script>
+        let applications = JSON.parse(localStorage.getItem('track_applications')) || [];
+        let resumesList = JSON.parse(localStorage.getItem('track_resumes')) || [
+            { id: 1, name: "IT Support Resume.pdf", size: "140 KB", date: "2026-08-01" },
+            { id: 2, name: "IT Operations Resume.pdf", size: "165 KB", date: "2026-08-05" }
+        ];
+
+        let currentDetailAppId = null;
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toast-message');
+
+        function showToast(msg) {
+            toastMessage.textContent = msg;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3000);
+        }
+
+        function switchTab(tabId) {
+            ['dashboard', 'applications', 'calendar', 'resumes'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.add('hidden');
+                const menuBtn = document.getElementById(`menu-${t}`);
+                if (menuBtn) {
+                    menuBtn.className = "px-4 py-2 text-xs font-medium rounded-full text-slate-300 hover:text-white transition flex items-center gap-2";
+                }
+            });
+
+            document.getElementById(`view-${tabId}`).classList.remove('hidden');
+            const activeMenu = document.getElementById(`menu-${tabId}`);
+            if (activeMenu) {
+                activeMenu.className = "px-4 py-2 text-xs font-semibold rounded-full bg-white text-slate-900 transition flex items-center gap-2 shadow-sm";
+            }
+
+            if (tabId === 'dashboard') renderDashboard();
+            if (tabId === 'applications') renderApplicationsTable();
+            if (tabId === 'calendar') renderCalendar();
+            if (tabId === 'resumes') renderResumes();
+        }
+
+        // Modals
+        const detailModal = document.getElementById('detail-modal');
+        const detailModalContent = document.getElementById('detail-modal-content');
+
+        function openDetailModal(appId) {
+            const app = applications.find(a => a.id === appId);
+            if (!app) return;
+            currentDetailAppId = appId;
+
+            const body = document.getElementById('detail-modal-body');
+            body.innerHTML = `
+                <div class="flex items-start justify-between pb-4 border-b border-slate-100">
+                    <div>
+                        <div class="flex items-center gap-2.5 mb-1 flex-wrap">
+                            <h2 class="text-xl font-extrabold text-slate-900">${app.position}</h2>
+                            ${getStatusBadge(app.status)}
+                        </div>
+                        <p class="text-sm font-bold text-indigo-600">${app.company} ${app.location ? '• ' + app.location : ''}</p>
+                    </div>
+                    <button onclick="closeDetailModal()" class="w-8 h-8 rounded-full bg-slate-50 hover:bg-slate-100 flex items-center justify-center text-slate-500 transition">
+                        <i class="fa-solid fa-xmark text-sm"></i>
+                    </button>
+                </div>
+
+                <div class="space-y-6 pt-5">
+                    <div class="flex flex-wrap gap-2 text-xs">
+                        ${app.dateApplied ? `<span class="bg-slate-100 text-slate-700 px-3 py-1.5 rounded-xl font-medium"><i class="fa-solid fa-calendar mr-1 text-slate-400"></i> Applied: ${app.dateApplied}</span>` : ''}
+                        ${app.salary ? `<span class="bg-emerald-50 text-emerald-700 border border-emerald-100 px-3 py-1.5 rounded-xl font-bold"><i class="fa-solid fa-money-bill mr-1"></i> ${app.salary}</span>` : ''}
+                        ${app.resume ? `<span class="bg-indigo-50 text-indigo-700 border border-indigo-100 px-3 py-1.5 rounded-xl font-medium"><i class="fa-regular fa-file-pdf mr-1"></i> ${app.resume}</span>` : ''}
+                        ${app.workSetup ? `<span class="bg-slate-100 text-slate-700 px-3 py-1.5 rounded-xl font-medium"><i class="fa-solid fa-laptop mr-1 text-slate-400"></i> ${app.workSetup}</span>` : ''}
+                        ${app.source ? `<span class="bg-slate-100 text-slate-700 px-3 py-1.5 rounded-xl font-medium"><i class="fa-solid fa-globe mr-1 text-slate-400"></i> ${app.source}</span>` : ''}
+                    </div>
+
+                    ${app.jobLink ? `
+                        <div class="p-3 bg-slate-50 rounded-2xl flex items-center justify-between text-xs">
+                            <span class="text-slate-500 font-medium">Job Posting Link</span>
+                            <a href="${app.jobLink}" target="_blank" class="text-indigo-600 font-bold hover:underline">${app.jobLink} →</a>
+                        </div>
+                    ` : ''}
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-slate-600 bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                        <div><strong class="text-slate-900 block mb-0.5">Interview:</strong> ${app.interviewDate || 'None'}</div>
+                        <div><strong class="text-slate-900 block mb-0.5">Assessment Deadline:</strong> ${app.assessmentDeadline || 'None'}</div>
+                        <div><strong class="text-slate-900 block mb-0.5">Follow-up Date:</strong> ${app.followUpDate || 'None'}</div>
+                    </div>
+
+                    ${app.jobDescription ? `
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                            <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-1.5">Job Description / Requirements</h3>
+                            <p class="text-xs text-slate-700 leading-relaxed whitespace-pre-wrap">${app.jobDescription}</p>
+                        </div>
+                    ` : ''}
+
+                    ${app.personalNotes ? `
+                        <div class="p-4 rounded-2xl bg-amber-50/50 border border-amber-100">
+                            <h3 class="text-xs font-bold text-amber-800 uppercase tracking-wider mb-1.5">Personal Notes</h3>
+                            <p class="text-xs text-slate-700 leading-relaxed whitespace-pre-wrap">${app.personalNotes}</p>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+
+            detailModal.classList.remove('hidden', 'opacity-0');
+            detailModalContent.classList.remove('scale-95');
+            detailModal.classList.add('flex');
+            detailModalContent.scrollTop = 0;
+        }
+
+        function closeDetailModal() {
+            detailModal.classList.add('opacity-0');
+            detailModalContent.classList.add('scale-95');
+            setTimeout(() => { detailModal.classList.remove('flex'); detailModal.classList.add('hidden'); }, 300);
+        }
+
+        const appModal = document.getElementById('app-modal');
+        const appModalContent = document.getElementById('app-modal-content');
+
+        function updateResumeDropdowns() {
+            const select = document.getElementById('inp-resume');
+            if (!select) return;
+            select.innerHTML = '';
+            resumesList.forEach(res => {
+                const opt = document.createElement('option');
+                opt.value = res.name;
+                opt.textContent = res.name;
+                select.appendChild(opt);
+            });
+            if (resumesList.length === 0) {
+                const opt = document.createElement('option');
+                opt.value = "General Resume.pdf";
+                opt.textContent = "General Resume.pdf";
+                select.appendChild(opt);
+            }
+        }
+
+        function openAddModal(appId = null) {
+            appModal.classList.remove('hidden', 'opacity-0');
+            appModalContent.classList.remove('scale-95');
+            appModal.classList.add('flex');
+            appModalContent.scrollTop = 0;
+
+            updateResumeDropdowns();
+
+            const form = document.getElementById('full-app-form');
+            form.reset();
+            document.getElementById('edit-app-id').value = '';
+            document.getElementById('modal-form-title').innerHTML = '<i class="fa-solid fa-briefcase text-indigo-600"></i> New Application';
+            document.getElementById('modal-submit-btn').textContent = 'Save Application';
+
+            if (appId) {
+                const app = applications.find(a => a.id === appId);
+                if (app) {
+                    document.getElementById('edit-app-id').value = app.id;
+                    document.getElementById('inp-company').value = app.company || '';
+                    document.getElementById('inp-position').value = app.position || '';
+                    document.getElementById('inp-jobLink').value = app.jobLink || '';
+                    document.getElementById('inp-location').value = app.location || '';
+                    document.getElementById('inp-workSetup').value = app.workSetup || 'On-site';
+                    document.getElementById('inp-source').value = app.source || 'LinkedIn';
+                    document.getElementById('inp-status').value = app.status || 'Applied';
+                    document.getElementById('inp-dateApplied').value = app.dateApplied || '';
+                    document.getElementById('inp-salary').value = app.salary || '';
+                    document.getElementById('inp-resume').value = app.resume || '';
+                    document.getElementById('inp-assessmentDeadline').value = app.assessmentDeadline || '';
+                    document.getElementById('inp-interviewDate').value = app.interviewDate || '';
+                    document.getElementById('inp-followUpDate').value = app.followUpDate || '';
+                    document.getElementById('inp-jobDescription').value = app.jobDescription || '';
+                    document.getElementById('inp-personalNotes').value = app.personalNotes || '';
+                    
+                    document.getElementById('modal-form-title').innerHTML = '<i class="fa-solid fa-pen text-indigo-600"></i> Edit Application';
+                    document.getElementById('modal-submit-btn').textContent = 'Update Application';
+                }
+            }
+        }
+
+        function closeAddModal() {
+            appModal.classList.add('opacity-0');
+            appModalContent.classList.add('scale-95');
+            setTimeout(() => { appModal.classList.remove('flex'); appModal.classList.add('hidden'); }, 300);
+        }
+
+        document.getElementById('full-app-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const editId = document.getElementById('edit-app-id').value;
+            
+            const appData = {
+                id: editId ? Number(editId) : Date.now(),
+                company: document.getElementById('inp-company').value,
+                position: document.getElementById('inp-position').value,
+                jobLink: document.getElementById('inp-jobLink').value,
+                location: document.getElementById('inp-location').value,
+                workSetup: document.getElementById('inp-workSetup').value,
+                source: document.getElementById('inp-source').value,
+                status: document.getElementById('inp-status').value,
+                dateApplied: document.getElementById('inp-dateApplied').value,
+                salary: document.getElementById('inp-salary').value,
+                resume: document.getElementById('inp-resume').value,
+                assessmentDeadline: document.getElementById('inp-assessmentDeadline').value,
+                interviewDate: document.getElementById('inp-interviewDate').value,
+                followUpDate: document.getElementById('inp-followUpDate').value,
+                jobDescription: document.getElementById('inp-jobDescription').value,
+                personalNotes: document.getElementById('inp-personalNotes').value
+            };
+
+            if (editId) {
+                const idx = applications.findIndex(a => a.id === Number(editId));
+                if (idx !== -1) applications[idx] = appData;
+                showToast("Application updated successfully");
+            } else {
+                applications.unshift(appData);
+                showToast("New application added successfully");
+            }
+
+            localStorage.setItem('track_applications', JSON.stringify(applications));
+            closeAddModal();
+            renderDashboard();
+            renderApplicationsTable();
+        });
+
+        function deleteApplication(id) {
+            applications = applications.filter(a => a.id !== id);
+            localStorage.setItem('track_applications', JSON.stringify(applications));
+            showToast("Application deleted");
+            renderDashboard();
+            renderApplicationsTable();
+        }
+
+        function getStatusBadge(status) {
+            const colors = {
+                'Saved': 'bg-slate-100 text-slate-600',
+                'Applied': 'bg-blue-50 text-blue-600 border border-blue-100',
+                'Assessment': 'bg-amber-50 text-amber-600 border border-amber-100',
+                'Interview': 'bg-indigo-50 text-indigo-700 border border-indigo-100',
+                'Offer': 'bg-emerald-50 text-emerald-700 border border-emerald-200',
+                'Rejected': 'bg-rose-50 text-rose-600'
+            };
+            return `<span class="px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider ${colors[status] || 'bg-slate-100 text-slate-600'}">${status}</span>`;
+        }
+
+        function renderDashboard() {
+            document.getElementById('stat-total').textContent = applications.length;
+            document.getElementById('stat-interviews').textContent = applications.filter(a => a.status === 'Interview').length;
+            document.getElementById('stat-offers').textContent = applications.filter(a => a.status === 'Offer').length;
+            document.getElementById('stat-followups').textContent = applications.filter(a => a.followUpDate || a.assessmentDeadline || a.interviewDate).length;
+
+            // Upcoming List
+            const upcomingContainer = document.getElementById('dashboard-upcoming-list');
+            upcomingContainer.innerHTML = '';
+            const upcoming = applications.filter(a => a.interviewDate || a.assessmentDeadline || a.followUpDate);
+            
+            if (upcoming.length === 0) {
+                upcomingContainer.innerHTML = `<p class="text-xs text-slate-400 py-6 text-center">No upcoming interviews or deadlines scheduled.</p>`;
+            } else {
+                upcoming.forEach(app => {
+                    let eventText = app.interviewDate ? `Interview: ${app.interviewDate}` : (app.assessmentDeadline ? `Assessment due: ${app.assessmentDeadline}` : `Follow-up: ${app.followUpDate}`);
+                    upcomingContainer.innerHTML += `
+                        <div onclick="openDetailModal(${app.id})" class="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-3 cursor-pointer hover:border-indigo-300 transition">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold">
+                                    <i class="fa-solid fa-calendar"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-bold text-slate-900">${app.company} — <span class="text-indigo-600">${app.position}</span></p>
+                                    <p class="text-[11px] text-slate-500 mt-0.5">${eventText}</p>
+                                </div>
+                            </div>
+                            ${getStatusBadge(app.status)}
+                        </div>`;
+                });
+            }
+            document.getElementById('upcoming-count').textContent = `${upcoming.length} events`;
+
+            // Recent Applications List
+            const recentContainer = document.getElementById('dashboard-recent-list');
+            recentContainer.innerHTML = '';
+            const recent = applications.slice(0, 4);
+
+            if (recent.length === 0) {
+                recentContainer.innerHTML = `<p class="text-xs text-slate-400 py-6 text-center">No applications recorded yet.</p>`;
+            } else {
+                recent.forEach(app => {
+                    recentContainer.innerHTML += `
+                        <div onclick="openDetailModal(${app.id})" class="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-3 cursor-pointer hover:border-indigo-300 transition">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-xs">
+                                    ${app.company.substring(0, 2).toUpperCase()}
+                                </div>
+                                <div>
+                                    <p class="text-xs font-bold text-slate-900">${app.company} — <span class="text-slate-600">${app.position}</span></p>
+                                    <p class="text-[11px] text-slate-400 mt-0.5">Applied: ${app.dateApplied || '—'}</p>
+                                </div>
+                            </div>
+                            ${getStatusBadge(app.status)}
+                        </div>`;
+                });
+            }
+        }
+
+        function renderApplicationsTable() {
+            const query = (document.getElementById('search-input')?.value || '').toLowerCase();
+            const statusFilter = document.getElementById('filter-status')?.value || 'All';
+            const tbody = document.getElementById('applications-table-body');
+            tbody.innerHTML = '';
+
+            const filtered = applications.filter(a => {
+                const matchesQuery = (a.company + ' ' + a.position + ' ' + (a.resume || '')).toLowerCase().includes(query);
+                const matchesStatus = statusFilter === 'All' || a.status === statusFilter;
+                return matchesQuery && matchesStatus;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-400">No applications found.</td></tr>`;
+                return;
+            }
+
+            filtered.forEach(app => {
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50/80 transition group">
+                        <td class="p-4 sm:px-6 font-bold text-slate-900 cursor-pointer" onclick="openDetailModal(${app.id})">${app.company}</td>
+                        <td class="p-4 font-medium text-slate-800 cursor-pointer" onclick="openDetailModal(${app.id})">${app.position}</td>
+                        <td class="p-4">${getStatusBadge(app.status)}</td>
+                        <td class="p-4 text-slate-500 font-mono">${app.dateApplied || '—'}</td>
+                        <td class="p-4 font-mono font-medium text-slate-700">${app.salary || '—'}</td>
+                        <td class="p-4 text-indigo-600 font-medium">${app.resume || '—'}</td>
+                        <td class="p-4 text-right space-x-2">
+                            <button onclick="openAddModal(${app.id})" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition inline-flex items-center justify-center" title="Edit">
+                                <i class="fa-solid fa-pen text-xs"></i>
+                            </button>
+                            <button onclick="deleteApplication(${app.id})" class="w-8 h-8 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 transition inline-flex items-center justify-center" title="Delete">
+                                <i class="fa-solid fa-trash text-xs"></i>
+                            </button>
+                        </td>
+                    </tr>`;
+            });
+        }
+
+        function renderCalendar() {
+            const list = document.getElementById('calendar-events-list');
+            list.innerHTML = '';
+
+            const scheduled = applications.filter(a => a.followUpDate || a.assessmentDeadline || a.interviewDate);
+            if (scheduled.length === 0) {
+                list.innerHTML = `<div class="text-center py-12"><i class="fa-regular fa-calendar-xmark text-4xl text-slate-200 mb-3"></i><p class="text-sm text-slate-500 font-medium">No calendar events scheduled.</p></div>`;
+                return;
+            }
+
+            scheduled.forEach(app => {
+                list.innerHTML += `
+                    <div onclick="openDetailModal(${app.id})" class="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs flex items-center justify-between gap-4 cursor-pointer hover:border-indigo-300 transition">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold">
+                                <i class="fa-solid fa-calendar-day"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-xs">${app.position} at ${app.company}</h3>
+                                <p class="text-[11px] text-slate-500 mt-0.5">Interview: ${app.interviewDate || 'None'} • Assessment: ${app.assessmentDeadline || 'None'} • Follow-up: ${app.followUpDate || 'None'}</p>
+                            </div>
+                        </div>
+                        ${getStatusBadge(app.status)}
+                    </div>`;
+            });
+        }
+
+        function renderResumes() {
+            const container = document.getElementById('resumes-list');
+            container.innerHTML = '';
+
+            if (resumesList.length === 0) {
+                container.innerHTML = `<div class="col-span-2 text-center py-12"><i class="fa-regular fa-file-pdf text-4xl text-slate-200 mb-3"></i><p class="text-sm text-slate-500 font-medium">No resumes uploaded yet. Click "Upload Resume File" above.</p></div>`;
+                return;
+            }
+
+            resumesList.forEach((res, index) => {
+                const count = applications.filter(a => a.resume === res.name).length;
+                container.innerHTML += `
+                    <div class="p-6 bg-slate-50 rounded-3xl border border-slate-100 space-y-4 relative group">
+                        <div class="flex items-start justify-between">
+                            <div class="w-10 h-10 rounded-2xl bg-white shadow-xs text-indigo-600 flex items-center justify-center font-bold">
+                                <i class="fa-regular fa-file-pdf"></i>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-bold bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full">${count} apps linked</span>
+                                <button onclick="deleteResume(${res.id})" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 transition flex items-center justify-center" title="Delete Resume">
+                                    <i class="fa-solid fa-trash text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-sm truncate" title="${res.name}">${res.name}</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">Size: ${res.size || '100 KB'} • Uploaded: ${res.date || 'Today'}</p>
+                        </div>
+                        <div class="pt-2 border-t border-slate-200/60 flex items-center justify-between text-xs text-slate-500">
+                            <span>Status: Ready</span>
+                            <span class="text-indigo-600 font-semibold cursor-pointer hover:underline" onclick="switchTab('applications')">Filter applications →</span>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        function handleResumeUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const newResume = {
+                id: Date.now(),
+                name: file.name,
+                size: (file.size / 1024).toFixed(1) + ' KB',
+                date: new Date().toISOString().split('T')[0]
+            };
+
+            resumesList.push(newResume);
+            localStorage.setItem('track_resumes', JSON.stringify(resumesList));
+            showToast(`Resume "${file.name}" uploaded successfully!`);
+            event.target.value = '';
+            renderResumes();
+        }
+
+        function deleteResume(id) {
+            resumesList = resumesList.filter(r => r.id !== id);
+            localStorage.setItem('track_resumes', JSON.stringify(resumesList));
+            showToast("Resume deleted");
+            renderResumes();
+        }
+
+        renderDashboard();
+    </script>
+</body>
+</html>
